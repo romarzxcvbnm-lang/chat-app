@@ -1,0 +1,39 @@
+Users Collection
+{
+  "userId": "string",
+  "name": "string",
+  "email": "string",
+  "avatar": "string",
+  "status": "online/offline/away",
+  "lastSeen": "timestamp"
+}
+
+Chats Collection (can be individual or group)
+{
+  "chatId": "string",
+  "type": "individual | group",
+  "name": "string",
+  "avatar": "string",
+  "members": ["userId1", "userId2", "..."],
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp",
+  "lastMessage": {
+    "messageId": "string",
+    "text": "string",
+    "senderId": "string",
+    "createdAt": "timestamp"
+  }
+}
+
+
+Messages Collection
+{
+  "messageId": "string",
+  "chatId": "string",
+  "senderId": "string",
+  "text": "string",
+  "attachments": ["url1", "url2"], 
+  "readBy": ["userId1", "userId2"],
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
