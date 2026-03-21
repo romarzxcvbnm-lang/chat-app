@@ -1,4 +1,6 @@
+import { auth } from '@/config/firebase.config';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { signOut } from '@firebase/auth';
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, FlatList, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -98,11 +100,37 @@ export default function ChatPage() {
     router.push("/profile-setup")
   };
 
+  function logout() {
+    Alert.alert("Logout", "Are you sure you want to logout?",
+      [
+        { text: "No", style: "cancel" },
+        { 
+          text: "Yes", 
+          style: "destructive", 
+          onPress: () =>  {
+            signOut(auth);
+            router.replace("/");
+          }
+        },
+      ],
+      { cancelable: true }
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Chats</Text>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 10 }}>
+          <Text style={styles.headerTitle}>Chats</Text>
+
+          <TouchableOpacity onPress={logout} style={styles.groupButton}>
+            <Text style={styles.groupButtonText}>
+              <Ionicons name="log-out" size={14}/>
+              Logout
+            </Text>
+          </TouchableOpacity>
+        </View>
         <View style={styles.headerRow}>
           <TextInput
             style={styles.searchInput}

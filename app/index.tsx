@@ -1,8 +1,9 @@
 import { error } from '@/config/error.config';
-import { auth } from '@/config/firebase.config';
+import { auth, db } from '@/config/firebase.config';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Link, router } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import React, { useState } from "react";
 import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,17 +12,36 @@ export default function LoginScreen() {
   const [focusedInput, setFocusedInput] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
-  const [email, setEmail] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
+  const [email, setEmail] = useState<string>("test2@gmail.com");
+  const [password, setPassword] = useState<string>("123456");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const router = useRouter();
 
   function login() {
+    setIsLoading(true);
+
     signInWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
-        // const user = userCredential.user;
-        router.push("/home");
+        const q = query(
+          collection(db, "users"), 
+          where("uid", "==", userCredential.user.uid)
+        );
+
+        onSnapshot(q, (querySnapshot) => {
+          const document = querySnapshot.docs[0];
+
+          if ((!document || !document.data().isCompleted)) {
+            router.replace("/profile-setup");
+          } else {
+            router.replace("/home");
+          }
+          setIsLoading(false);
+        });
       })
       .catch((err) => {
         Alert.alert(error[err.code].title, error[err.code].message);
+        setIsLoading(false);
       });
   }
 
@@ -51,6 +71,7 @@ export default function LoginScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
               placeholderTextColor="#aaa"
+              value={email}
               onChangeText={(text) => setEmail(text)}
             />
           </View>
@@ -67,6 +88,7 @@ export default function LoginScreen() {
               onFocus={() => setFocusedInput("password")}
               onBlur={() => setFocusedInput(null)}
               placeholderTextColor="#aaa"
+              value={password}
               onChangeText={(text) => setPassword(text)}
             />
             <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
@@ -77,11 +99,11 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity style={styles.primaryButton} onPress={login}>
+          <TouchableOpacity style={styles.primaryButton} onPress={login} disabled={isLoading}>
             <Text style={styles.primaryText}>Login</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.secondaryButton}>
+          <TouchableOpacity style={styles.secondaryButton} disabled={isLoading}>
             <Text style={styles.secondaryText}>Sign in with Email</Text>
           </TouchableOpacity>
 
