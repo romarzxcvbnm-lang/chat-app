@@ -1,23 +1,35 @@
+import { auth } from '@/config/firebase.config';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, useRouter } from "expo-router";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function RegisterScreen() {
   const [focusedInput, setFocusedInput] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
   const router = useRouter();
 
-  function signup() {
-    router.push("/profile-setup");
+  function register() {
+    // console.log(auth, email, password);
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        // const user = userCredential.user;
+        router.push("/profile-setup");
+      })
+      .catch((error) => {
+        Alert.alert(error.code, error.message);
+      });
   }
 
   return (
     <SafeAreaView style={styles.safearea}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="height">
         <ScrollView
-          contentContainerStyle={styles.container}
+          contentContainerStyle={[styles.container, { flexGrow: 1 }]}
           keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
             <Text style={styles.title}>Create Account</Text>
@@ -39,6 +51,7 @@ export default function RegisterScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
               placeholderTextColor="#aaa"
+              onChangeText={(text) => setEmail(text)}
             />
           </View>
           {/* Password */}
@@ -54,6 +67,7 @@ export default function RegisterScreen() {
               onFocus={() => setFocusedInput("password")}
               onBlur={() => setFocusedInput(null)}
               placeholderTextColor="#aaa"
+              onChangeText={(text) => setPassword(text)}
             />
             <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
               <Ionicons 
@@ -63,7 +77,7 @@ export default function RegisterScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity style={styles.primaryButton} onPress={() => signup()}>
+          <TouchableOpacity style={styles.primaryButton} onPress={() => register()}>
             <Text style={styles.primaryText}>Sign up</Text>
           </TouchableOpacity>
 

@@ -1,27 +1,35 @@
+import { error } from '@/config/error.config';
+import { auth } from '@/config/firebase.config';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Link, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Link, router } from "expo-router";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import React, { useState } from "react";
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function LoginScreen() {
   const [focusedInput, setFocusedInput] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const router = useRouter();
 
-  useEffect(() => {
-    // const timeout = setTimeout(() => {
-    //   router.push("/home");
-    // }, 0);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
 
-    // return () => clearTimeout(timeout);
-  });
+  function login() {
+    signInWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        // const user = userCredential.user;
+        router.push("/home");
+      })
+      .catch((err) => {
+        Alert.alert(error[err.code].title, error[err.code].message);
+      });
+  }
 
   return (
     <SafeAreaView style={styles.safearea}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="height">
         <ScrollView
-          contentContainerStyle={styles.container}
+          contentContainerStyle={[styles.container, { flexGrow: 1 }]}
           keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
             <Text style={styles.title}>Welcome Back</Text>
@@ -43,6 +51,7 @@ export default function LoginScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
               placeholderTextColor="#aaa"
+              onChangeText={(text) => setEmail(text)}
             />
           </View>
           {/* Password */}
@@ -58,6 +67,7 @@ export default function LoginScreen() {
               onFocus={() => setFocusedInput("password")}
               onBlur={() => setFocusedInput(null)}
               placeholderTextColor="#aaa"
+              onChangeText={(text) => setPassword(text)}
             />
             <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
               <Ionicons 
@@ -67,7 +77,7 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity style={styles.primaryButton}>
+          <TouchableOpacity style={styles.primaryButton} onPress={login}>
             <Text style={styles.primaryText}>Login</Text>
           </TouchableOpacity>
 

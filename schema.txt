@@ -1,14 +1,14 @@
 Users Collection
 {
   "userId": "string",
-  "name": "string",
+  "firstname": "string",
+  "lastname": "string",
   "email": "string",
   "avatar": "string",
-  "status": "online/offline/away",
-  "lastSeen": "timestamp"
+  "status": "online/offline",
 }
 
-Chats Collection (can be individual or group)
+Conversation Collection (can be individual or group)
 {
   "chatId": "string",
   "type": "individual | group",
@@ -29,10 +29,9 @@ Chats Collection (can be individual or group)
 Messages Collection
 {
   "messageId": "string",
-  "chatId": "string",
+  "conversationId": "string",
   "senderId": "string",
   "text": "string",
-  "attachments": ["url1", "url2"], 
   "readBy": ["userId1", "userId2"],
   "createdAt": "timestamp",
   "updatedAt": "timestamp"
