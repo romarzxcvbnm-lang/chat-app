@@ -19,6 +19,7 @@ interface Message {
   text: string;
   sender: "me" | "other";
   time: string;
+  seen?: boolean
 }
 
 export default function ConversationPage() {
@@ -29,6 +30,7 @@ export default function ConversationPage() {
     { id: "1", text: "Hey there!", sender: "other", time: "10:00 AM" },
     { id: "2", text: "Hello! How are you?", sender: "me", time: "10:01 AM" },
     { id: "3", text: "I'm good, thanks! What about you?", sender: "other", time: "10:02 AM" },
+    { id: "4", text: "All good!", sender: "me", time: "10:03 AM", seen: true },
   ]);
 
   const [inputText, setInputText] = useState("");
@@ -57,17 +59,39 @@ export default function ConversationPage() {
     }, 50);
   };
 
-  const renderMessage = ({ item }: { item: Message }) => {
+  const renderMessage = ({ item, index }: { item: Message; index: number }) => {
     const isMe = item.sender === "me";
+    const isLastMessage = index === messages.length - 1;
+
     return (
-      <View
-        style={[
-          styles.messageContainer,
-          isMe ? styles.myMessageContainer : styles.otherMessageContainer,
-        ]}
-      >
-        <Text style={isMe ? styles.myMessageText : styles.otherMessageText}>{item.text}</Text>
-        <Text style={[styles.messageTime, isMe && styles.myMessageTime]}>{item.time}</Text>
+      <View style={{ marginBottom: isLastMessage ? 20 : 12 }}>
+        <View
+          style={[
+            styles.messageContainer,
+            isMe ? styles.myMessageContainer : styles.otherMessageContainer,
+          ]}
+        >
+          <Text style={isMe ? styles.myMessageText : styles.otherMessageText}>{item.text}</Text>
+          <Text style={[styles.messageTime, isMe && styles.myMessageTime]}>{item.time}</Text>
+        </View>
+
+        {/* Seen indicator */}
+        {isLastMessage && (
+          <View style={styles.seenContainer}>
+            <Image
+              source={{ uri: "https://i.pravatar.cc/40?img=52" }}
+              style={styles.seenIcon}
+            />
+            <Image
+              source={{ uri: "https://i.pravatar.cc/40?img=51" }}
+              style={styles.seenIcon}
+            />
+            <Image
+              source={{ uri: "https://i.pravatar.cc/40?img=50" }}
+              style={styles.seenIcon}
+            />
+          </View>
+        )}
       </View>
     );
   };
@@ -180,4 +204,18 @@ const styles = StyleSheet.create({
   modalDetails: { fontSize: 16, color: "#666", marginVertical: 8 },
   modalCloseButton: { marginTop: 12, padding: 8, backgroundColor: "#007AFF", borderRadius: 8 },
   modalCloseText: { color: "#fff", fontWeight: "600" },
+  seenContainer: {
+    flex: 1,
+    flexDirection: "row",
+    alignSelf: "flex-end",
+    marginTop: 4,
+  },
+  seenIcon: {
+    marginLeft: -8,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#fff",
+  },
 });
